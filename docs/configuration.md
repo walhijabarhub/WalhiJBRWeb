@@ -40,8 +40,9 @@ Setelah mengubah `.env` di server, jalankan `./deploy.sh production` (atau `dock
 | :--- | :--- | :---: | :--- |
 | `REDIS_PASSWORD` | — | ✅ | Wajib di produksi (`openssl rand -hex 24`). Redis tidak dipublish ke luar. |
 | `SESSION_DRIVER` | `redis` | | Lokal: `database`/`file`. |
-| `SESSION_LIFETIME` | `120` | | Menit. |
+| `SESSION_LIFETIME` | `120` | | Menit. Untuk mengurangi admin login berulang, naikkan di produksi (mis. `10080` = 7 hari). |
 | `SESSION_ENCRYPT` | `true` | | |
+| `SESSION_DOMAIN` | `null` | | Kosong = cookie *host-only*. Set `.walhijabar.or.id` di produksi agar sesi berlaku untuk apex **dan** `www` (mencegah "logout tersamar" saat berpindah antar keduanya). |
 | `SESSION_SECURE_COOKIE` | `true` | | `false` hanya saat uji tanpa HTTPS. |
 | `CACHE_STORE` / `CACHE_PREFIX` | `redis` / `walhi_cache_` | | |
 | `QUEUE_CONNECTION` | `redis` | | Diproses container `worker`. Lokal: `database` atau `sync`. |
@@ -77,6 +78,18 @@ Cara mengaktifkan ada di [operations.md](operations.md#6-mengaktifkan-email-smtp
 | `ADMIN_EMAIL` / `EDITOR_EMAIL` | — | | Akun yang dibuat `AdminUserSeeder`. |
 | `ADMIN_PASSWORD` / `EDITOR_PASSWORD` | kosong | ✅ | Hanya dipakai saat akun **baru** dibuat oleh seeder. Lebih aman dibiarkan kosong: seeder membuat password acak + mengirim tautan reset. Hapus nilainya setelah seeding. |
 | `FORCE_ADMIN_PASSWORD_RESET` | `false` | | `true` = seeder menimpa password akun yang sudah ada. Kembalikan ke `false` setelah dipakai. |
+
+> **Admin diminta 2FA setiap login?** Itu perilaku **desain**: 2FA diminta pada setiap *login baru*, dan tidak ada fitur "percayai perangkat/lewati 2FA". Checkbox **"Ingat saya di perangkat ini"** di halaman login = *remember-me* (tetap login), **bukan** melewati 2FA — selama cookie login bertahan, admin **tidak** akan diminta 2FA lagi saat kembali. Jadi 2FA berulang hampir selalu berarti sesi tidak bertahan (logout manual, pindah antara apex/`www`, atau `SESSION_LIFETIME` habis). Untuk membuat sesi lengket tanpa melemahkan keamanan:
+>
+> - akses **selalu via HTTPS** dengan **satu host konsisten**, dan centang "Ingat saya";
+> - di produksi set `.env`:
+>   ```
+>   SESSION_LIFETIME=10080
+>   SESSION_DOMAIN=.walhijabar.or.id
+>   ```
+>   lalu `php artisan config:cache` dan restart container `app`/`worker`/`scheduler`. Semua admin perlu login ulang **sekali** setelah perubahan.
+>
+> Jangan mematikan `AUTH_2FA_ENFORCED` untuk mengatasi hal ini.
 
 ## Midtrans
 
