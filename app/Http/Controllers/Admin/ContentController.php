@@ -13,6 +13,7 @@ use App\Services\Content\ContentAttachment;
 use App\Services\Content\HtmlSanitizer;
 use App\Services\Content\ImageOptimizer;
 use App\Services\Content\SlugService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -52,6 +53,8 @@ class ContentController extends Controller
         'eksekutif-nasional' => ['title' => 'Eksekutif Nasional', 'desc' => 'Kelola data Eksekutif Nasional.'],
         'eksekutif-daerah' => ['title' => 'Eksekutif Daerah',  'desc' => 'Kelola data Eksekutif Daerah.'],
         'kontak' => ['title' => 'Kontak',             'desc' => 'Kelola informasi kontak organisasi.'],
+        'lembaga-anggota' => ['title' => 'Lembaga Anggota',    'desc' => 'Kelola daftar lembaga anggota Jaringan Organisasi WALHI Jabar (nama, lokasi kantor, kontak ketua, website/sosmed).'],
+        'jaringan-organisasi' => ['title' => 'Narasi Jaringan',    'desc' => 'Kelola narasi Jaringan Organisasi: jumlah kabupaten/kota dan teks pengantar. Jumlah lembaga dihitung otomatis.'],
         'donasi' => ['title' => 'Kampanye Donasi',    'desc' => 'Manajemen kampanye donasi dan laporan penerimaan.'],
         'pekan-rakyat' => ['title' => 'Pekan Rakyat',       'desc' => 'Manajemen event Pekan Rakyat.'],
         'statistik' => ['title' => 'Statistik Utama',    'desc' => 'Kelola angka-angka statistik utama di halaman Beranda.'],
@@ -141,6 +144,10 @@ class ContentController extends Controller
         $validated['is_promoted'] = $request->boolean('is_promoted');
         $validated['body'] = HtmlSanitizer::forStorage($validated['body'] ?? null);
 
+        if ($limit = $this->heroLimitExceeded($category, $validated['status'] ?? null)) {
+            return $limit;
+        }
+
         // Slug
         $rawSlug = ! empty($validated['slug']) ? $validated['slug'] : $validated['title'];
         $validated['slug'] = $this->slugService->makeUnique(Str::slug($rawSlug));
@@ -199,6 +206,10 @@ class ContentController extends Controller
         $validated = $request->validated();
         $validated['is_promoted'] = $request->boolean('is_promoted');
         $validated['body'] = HtmlSanitizer::forStorage($validated['body'] ?? null);
+
+        if ($limit = $this->heroLimitExceeded($category, $validated['status'] ?? null, $content->id)) {
+            return $limit;
+        }
 
         // Slug (unique, excluding current record)
         $validated['slug'] = $this->slugService->makeUnique(
@@ -290,6 +301,11 @@ class ContentController extends Controller
         $this->authorize('update', $content);
 
         $next = $content->status === 'published' ? 'archived' : 'published';
+
+        if ($limit = $this->heroLimitExceeded($category, $next, $content->id)) {
+            return $limit;
+        }
+
         $content->update(['status' => $next]);
 
         AuditLogService::log('CONTENT_TOGGLE_STATUS', 'Content', $content->id, [
@@ -340,6 +356,28 @@ class ContentController extends Controller
     // ──────────────────────────────────────────────────────────────────────────
 
     /**
+     * Enforce the hero-slide cap: at most Content::MAX_HERO_SLIDES published banners.
+     * Returns a redirect response when the action would exceed the limit, or null when allowed.
+     */
+    private function heroLimitExceeded(string $category, ?string $status, ?int $excludeId = null): ?RedirectResponse
+    {
+        if ($category !== ContentCategory::Banner->value || $status !== 'published') {
+            return null;
+        }
+
+        $publishedCount = Content::where('category', ContentCategory::Banner->value)
+            ->where('status', 'published')
+            ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId))
+            ->count();
+
+        if ($publishedCount >= Content::MAX_HERO_SLIDES) {
+            return redirect()->back()->with('error', 'Maksimal '.Content::MAX_HERO_SLIDES.' slide hero yang dapat dipublikasikan. Arsipkan salah satu slide terlebih dahulu.');
+        }
+
+        return null;
+    }
+
+    /**
      * Encode category-specific tags from the request.
      */
     private function encodeTags(Request $request, string $category, ?string $defaultTags): ?string
@@ -357,6 +395,19 @@ class ContentController extends Controller
             $regStatus = $request->input('reg_status', 'berlaku');
 
             return implode(', ', [$regCategory, $regIssuer, $regStatus]);
+        }
+
+        if ($category === 'lembaga-anggota') {
+            // nama lembaga = title; kolom tags menyimpan 4 field terstruktur dipisah "|".
+            $kota = trim((string) $request->input('member_kota', ''));
+            $alamat = trim((string) $request->input('member_alamat', ''));
+            $kontak = trim((string) $request->input('member_kontak', ''));
+            $website = trim((string) $request->input('member_website', ''));
+
+            // Buang "|" agar tidak merusak skema pemisah.
+            $sanitize = fn (string $v): string => str_replace('|', '/', $v);
+
+            return implode('|', array_map($sanitize, [$kota, $alamat, $kontak, $website]));
         }
 
         if ($category === 'banner') {

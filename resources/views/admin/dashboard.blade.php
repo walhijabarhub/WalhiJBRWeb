@@ -239,6 +239,8 @@
                 <li><a href="{{ route('admin.content.tentang.index', 'eksekutif-nasional') }}" class="flex items-center gap-2 text-xs text-[#666] hover:text-[#256D4A] transition-colors py-0.5 group"><span class="w-1 h-1 rounded-full bg-[#ddd] group-hover:bg-[#256D4A] transition-colors"></span>Eksekutif Nasional</a></li>
                 <li><a href="{{ route('admin.content.tentang.index', 'eksekutif-daerah') }}" class="flex items-center gap-2 text-xs text-[#666] hover:text-[#256D4A] transition-colors py-0.5 group"><span class="w-1 h-1 rounded-full bg-[#ddd] group-hover:bg-[#256D4A] transition-colors"></span>Eksekutif Daerah</a></li>
                 <li><a href="{{ route('admin.content.tentang.index', 'kontak') }}" class="flex items-center gap-2 text-xs text-[#666] hover:text-[#256D4A] transition-colors py-0.5 group"><span class="w-1 h-1 rounded-full bg-[#ddd] group-hover:bg-[#256D4A] transition-colors"></span>Kontak</a></li>
+                <li><a href="{{ route('admin.content.tentang.index', 'lembaga-anggota') }}" class="flex items-center gap-2 text-xs text-[#666] hover:text-[#256D4A] transition-colors py-0.5 group"><span class="w-1 h-1 rounded-full bg-[#ddd] group-hover:bg-[#256D4A] transition-colors"></span>Lembaga Anggota</a></li>
+                <li><a href="{{ route('admin.content.tentang.index', 'jaringan-organisasi') }}" class="flex items-center gap-2 text-xs text-[#666] hover:text-[#256D4A] transition-colors py-0.5 group"><span class="w-1 h-1 rounded-full bg-[#ddd] group-hover:bg-[#256D4A] transition-colors"></span>Narasi Jaringan</a></li>
             </ul>
         </div>
     </div>

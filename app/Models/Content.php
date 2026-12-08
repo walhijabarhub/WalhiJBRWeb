@@ -37,6 +37,11 @@ class Content extends Model
     ];
 
     /**
+     * Maximum number of hero banner slides rendered on, and publishable for, the home page.
+     */
+    public const MAX_HERO_SLIDES = 5;
+
+    /**
      * Categories containing sensitive organizational configurations that require admin role.
      */
     public const SENSITIVE_CATEGORIES = [

@@ -20,7 +20,59 @@ class PageController extends Controller
             ->published()
             ->first();
 
-        return view('tentang-kami', compact('visiMisi'));
+        // Jaringan Organisasi — daftar lembaga anggota dikelola admin.
+        // Setiap anggota disimpan sebagai satu Content; kolom tags memuat
+        // "kota|alamat_kantor|kontak_ketua|website" (lihat ContentController::encodeTags).
+        $members = Content::ofCategory(ContentCategory::LembagaAnggota)
+            ->published()
+            ->orderBy('title')
+            ->get()
+            ->map(function (Content $m) {
+                $parts = explode('|', (string) $m->tags);
+
+                return [
+                    'name' => $m->title,
+                    'city' => trim($parts[0] ?? ''),
+                    'address' => trim($parts[1] ?? ''),
+                    'contact' => trim($parts[2] ?? ''),
+                    'website' => trim($parts[3] ?? ''),
+                ];
+            });
+
+        // Jumlah lembaga dihitung otomatis dari jumlah anggota aktif.
+        $lembagaCount = $members->count();
+
+        // Narasi jaringan (jumlah kabupaten + teks pengantar) dikelola admin lewat satu
+        // baris Content kategori "jaringan-organisasi" (format key: value, seperti kontak).
+        $jaringanKabupaten = 13;
+        $jaringanIntro = 'Anggota-anggota resmi WALHI Jawa Barat yang secara aktif mengorganisir gerakan lingkungan di tingkat lokal:';
+
+        $config = Content::ofCategory(ContentCategory::JaringanOrganisasi)
+            ->published()
+            ->first();
+
+        if ($config?->body) {
+            // Body disunting lewat editor WYSIWYG, jadi bisa berisi HTML (mis. <p>..</p>).
+            // Ubah tag blok menjadi baris baru agar skema "kunci: nilai" tetap terbaca.
+            $normalized = preg_replace('#</(p|div|li|h[1-6])>|<br\s*/?>#i', "\n", $config->body);
+            foreach (explode("\n", strip_tags(str_replace("\r", '', (string) $normalized))) as $line) {
+                if (! str_contains($line, ':')) {
+                    continue;
+                }
+                [$key, $value] = explode(':', $line, 2);
+                $key = strtolower(trim($key));
+                $value = trim(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if ($key === 'kabupaten' && ctype_digit($value) && (int) $value > 0) {
+                    $jaringanKabupaten = (int) $value;
+                } elseif ($key === 'intro' && $value !== '') {
+                    $jaringanIntro = $value;
+                }
+            }
+        }
+
+        return view('tentang-kami', compact(
+            'visiMisi', 'members', 'lembagaCount', 'jaringanKabupaten', 'jaringanIntro'
+        ));
     }
 
     public function kontak()
@@ -169,7 +221,11 @@ class PageController extends Controller
 
     public function sitemap()
     {
+        // Only editorial content gets a public detail page; profile/config/beranda
+        // categories (kontak, banner, lembaga-anggota, jaringan-organisasi, …) are
+        // rendered inline on other pages and must not appear in the sitemap.
         $contents = ContentCache::remember(ContentCache::SITEMAP, now()->addHour(), fn () => Content::select('slug', 'updated_at')
+            ->publishable()
             ->published()
             ->orderBy('updated_at', 'desc')
             ->get());

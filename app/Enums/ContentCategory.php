@@ -27,6 +27,8 @@ enum ContentCategory: string
     case EksekutifNasional = 'eksekutif-nasional';
     case EksekutifDaerah = 'eksekutif-daerah';
     case Kontak = 'kontak';
+    case LembagaAnggota = 'lembaga-anggota';
+    case JaringanOrganisasi = 'jaringan-organisasi';
 
     // ── Kampanye & Event ──────────────────────────────────────────
     case Donasi = 'donasi';
@@ -60,6 +62,8 @@ enum ContentCategory: string
             self::EksekutifNasional => 'Eksekutif Nasional',
             self::EksekutifDaerah => 'Eksekutif Daerah',
             self::Kontak => 'Kontak',
+            self::LembagaAnggota => 'Lembaga Anggota',
+            self::JaringanOrganisasi => 'Narasi Jaringan',
             self::Donasi => 'Kampanye Donasi',
             self::PekanRakyat => 'Pekan Rakyat',
             self::KampanyeDarurat => 'Kampanye Darurat',

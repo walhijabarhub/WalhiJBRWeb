@@ -51,6 +51,7 @@ class PublicContentController extends Controller
                     ->published()
                     ->orderBy('is_promoted', 'desc')
                     ->orderBy('id', 'asc')
+                    ->take(Content::MAX_HERO_SLIDES)
                     ->get(),
             ];
         });

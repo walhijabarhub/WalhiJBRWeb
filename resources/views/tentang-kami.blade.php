@@ -110,61 +110,61 @@
                     </div>
                 </section>
 
-                <!-- Jangkauan Wilayah & 29 Organisasi Anggota -->
+                <!-- Jangkauan Wilayah & Lembaga Anggota (dikelola admin) -->
                 <section class="bg-white border-4 border-[#1D1D1D] shadow-[8px_8px_0px_0px_#1D1D1D] p-8 md:p-12">
                     <div class="mb-8">
                         <div class="bg-[#8B6B4A] text-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.06em] w-fit mb-4 font-sans">
                             Jaringan Organisasi
                         </div>
                         <h2 class="text-3xl font-heading font-extrabold text-[#1D1D1D] uppercase tracking-wide">
-                            Hadir di 13 Kabupaten/Kota dengan 29 Lembaga Anggota
+                            Hadir di {{ $jaringanKabupaten }} Kabupaten/Kota dengan {{ $lembagaCount }} Lembaga Anggota
                         </h2>
                         <p class="text-base text-[#1D1D1D]/80 mt-2 font-sans">
-                            Anggota-anggota resmi WALHI Jawa Barat yang secara aktif mengorganisir gerakan lingkungan di tingkat lokal:
+                            {{ $jaringanIntro }}
                         </p>
                     </div>
 
-                    @php
-                        $members = [
-                            ['name' => 'YPBB', 'city' => 'Kota Bandung'],
-                            ['name' => 'Argawilis ISBI', 'city' => 'Kota Bandung'],
-                            ['name' => 'FK3I Jawa Barat', 'city' => 'Kota Bandung'],
-                            ['name' => 'Mapenta Unisba', 'city' => 'Kota Bandung'],
-                            ['name' => 'HMTL Unpas', 'city' => 'Kota Bandung'],
-                            ['name' => 'Pakuan', 'city' => 'Kota Bandung'],
-                            ['name' => 'Poklan', 'city' => 'Kota Bandung'],
-                            ['name' => 'LPTT', 'city' => 'Kota Bandung'],
-                            ['name' => 'Katurnagari', 'city' => 'Kota Bandung'],
-                            ['name' => 'PPMK-SA', 'city' => 'Kota Bandung'],
-                            ['name' => 'Swadaya Muda', 'city' => 'Kota Bandung'],
-                            ['name' => 'LKrapin', 'city' => 'Kota Bandung'],
-                            ['name' => 'PSDK', 'city' => 'Kab. Bandung'],
-                            ['name' => 'Lencana', 'city' => 'Kab. Bandung'],
-                            ['name' => 'MPSA', 'city' => 'Kab. Bandung'],
-                            ['name' => 'Siklus', 'city' => 'Kab. Indramayu'],
-                            ['name' => 'Paguyuban Bale Rahayat', 'city' => 'Kab. Banjar'],
-                            ['name' => 'Rekapala', 'city' => 'Kab. Garut'],
-                            ['name' => 'SPP', 'city' => 'Kab. Garut'],
-                            ['name' => 'FPPMG', 'city' => 'Kab. Garut'],
-                            ['name' => 'UKL Fapet Unpad', 'city' => 'Kab. Sumedang'],
-                            ['name' => 'Himikan Unpad', 'city' => 'Kab. Sumedang'],
-                            ['name' => 'Palamus', 'city' => 'Kab. Subang'],
-                            ['name' => 'Forum Akar', 'city' => 'Kab. Banjar'],
-                            ['name' => 'FMPL', 'city' => 'Kab. Bogor'],
-                            ['name' => 'Farmaci', 'city' => 'Kab. Ciamis'],
-                            ['name' => 'Mahakupala', 'city' => 'Kab. Kuningan'],
-                            ['name' => 'Blue Ocean', 'city' => 'Kab. Cirebon'],
-                            ['name' => 'FMPR', 'city' => 'Kab. Tasikmalaya'],
-                        ];
-                    @endphp
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                        @foreach($members as $member)
-                            <div class="p-4 bg-[#F4F1EA] border-2 border-[#1D1D1D] shadow-[4px_4px_0px_0px_#1D1D1D] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#256D4A] transition-all">
+                        @forelse($members as $member)
+                            <div class="p-4 bg-[#F4F1EA] border-2 border-[#1D1D1D] shadow-[4px_4px_0px_0px_#1D1D1D] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#256D4A] transition-all flex flex-col">
                                 <div class="font-heading text-lg text-[#1D1D1D] uppercase">{{ $member['name'] }}</div>
-                                <div class="text-xs font-semibold text-[#256D4A] uppercase mt-1 tracking-wider">{{ $member['city'] }}</div>
+                                @if($member['city'])
+                                    <div class="text-xs font-semibold text-[#256D4A] uppercase mt-1 tracking-wider">{{ $member['city'] }}</div>
+                                @endif
+
+                                @if($member['address'] || $member['contact'] || $member['website'])
+                                    <div class="mt-3 pt-3 border-t border-[#1D1D1D]/15 space-y-1.5 text-xs text-[#1D1D1D]/80 font-sans">
+                                        @if($member['address'])
+                                            <div class="flex items-start gap-1.5">
+                                                <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#8B6B4A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                                                <span>{{ $member['address'] }}</span>
+                                            </div>
+                                        @endif
+                                        @if($member['contact'])
+                                            <div class="flex items-start gap-1.5">
+                                                <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#8B6B4A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                                <span>{{ $member['contact'] }}</span>
+                                            </div>
+                                        @endif
+                                        @if($member['website'])
+                                            @php $memberUrl = \App\Rules\SafeUrl::sanitize($member['website']); @endphp
+                                            <div class="flex items-start gap-1.5">
+                                                <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#8B6B4A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5"/></svg>
+                                                @if($memberUrl && $memberUrl !== '#')
+                                                    <a href="{{ $memberUrl }}" target="_blank" rel="noopener nofollow" class="text-[#256D4A] font-semibold underline break-all">{{ $member['website'] }}</a>
+                                                @else
+                                                    <span class="break-all">{{ $member['website'] }}</span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
-                        @endforeach
+                        @empty
+                            <div class="col-span-full text-center py-8 text-[#1D1D1D]/60 font-sans text-sm">
+                                Daftar lembaga anggota belum tersedia.
+                            </div>
+                        @endforelse
                     </div>
                 </section>
             </div>
