@@ -75,6 +75,79 @@ class BannerHeroTest extends TestCase
         $response->assertSee('PULIHKAN JAWA BARAT');
     }
 
+    public function test_homepage_renders_at_most_five_hero_slides(): void
+    {
+        for ($i = 1; $i <= 7; $i++) {
+            Content::create([
+                'title' => "BANNER SLIDE NOMOR {$i}",
+                'slug' => "banner-slide-nomor-{$i}",
+                'category' => ContentCategory::Banner->value,
+                'status' => 'published',
+                'body' => "Subjudul {$i}",
+            ]);
+        }
+
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertSee('BANNER SLIDE NOMOR 1');
+        $response->assertSee('BANNER SLIDE NOMOR 5');
+        // The 6th and 7th published banners must not be rendered.
+        $response->assertDontSee('BANNER SLIDE NOMOR 6');
+        $response->assertDontSee('BANNER SLIDE NOMOR 7');
+    }
+
+    public function test_admin_cannot_publish_more_than_five_hero_slides(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        for ($i = 1; $i <= Content::MAX_HERO_SLIDES; $i++) {
+            Content::create([
+                'title' => "Banner Terbit {$i}",
+                'slug' => "banner-terbit-{$i}",
+                'category' => ContentCategory::Banner->value,
+                'status' => 'published',
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->post('/admin/banner', [
+            'title' => 'Banner Keenam Harus Ditolak',
+            'status' => 'published',
+            'body' => 'Tidak boleh tampil',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('error');
+        $this->assertDatabaseMissing('contents', ['title' => 'Banner Keenam Harus Ditolak']);
+    }
+
+    public function test_admin_can_save_sixth_banner_as_draft(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        for ($i = 1; $i <= Content::MAX_HERO_SLIDES; $i++) {
+            Content::create([
+                'title' => "Banner Terbit {$i}",
+                'slug' => "banner-terbit-{$i}",
+                'category' => ContentCategory::Banner->value,
+                'status' => 'published',
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->post('/admin/banner', [
+            'title' => 'Banner Keenam Sebagai Draf',
+            'status' => 'draft',
+            'body' => 'Boleh disimpan sebagai draf',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('contents', [
+            'title' => 'Banner Keenam Sebagai Draf',
+            'status' => 'draft',
+        ]);
+    }
+
     public function test_admin_can_store_and_update_banner(): void
     {
         $admin = User::factory()->admin()->create();

@@ -141,7 +141,8 @@ class AppServiceProvider extends ServiceProvider
         $defaults = [
             'email' => 'walhijabar@gmail.com',
             'whatsapp' => '+62 821-1982-1159',
-            'address' => 'Jl. Simponi No.29, Turangga, Kec. Lengkong, Kota Bandung, Jawa Barat 40264',
+            'phone' => '(022) 63175011',
+            'address' => 'Jl. Simponi No. 29, Turangga, Kec. Lengkong, Kota Bandung, Jawa Barat 40264',
             'facebook' => 'https://facebook.com/walhi.jabar',
             'instagram' => 'https://instagram.com/walhi.jabar',
             'youtube' => 'https://www.youtube.com/@walhijabar',
@@ -155,13 +156,23 @@ class AppServiceProvider extends ServiceProvider
                     ->first();
 
                 if ($kontak?->body) {
-                    $lines = explode("\n", str_replace("\r", '', $kontak->body));
+                    // Body disunting lewat editor WYSIWYG, jadi bisa berisi HTML (mis. <p>..</p>).
+                    // Ubah tag blok menjadi baris baru agar skema "kunci: nilai" tetap terbaca.
+                    $normalized = preg_replace('#</(p|div|li|h[1-6])>|<br\s*/?>#i', "\n", $kontak->body);
+                    $lines = explode("\n", strip_tags(str_replace("\r", '', (string) $normalized)));
                     foreach ($lines as $line) {
                         if (strpos($line, ':') !== false) {
                             [$key, $value] = explode(':', $line, 2);
                             $key = strtolower(trim($key));
+                            // Terima kunci berbahasa Indonesia agar admin bisa pakai label yang familiar.
+                            $key = [
+                                'alamat' => 'address',
+                                'telepon' => 'phone',
+                                'telp' => 'phone',
+                                'wa' => 'whatsapp',
+                            ][$key] ?? $key;
                             // Values are escaped by Blade on output; only validate them here.
-                            $value = trim($value);
+                            $value = trim(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
                             if (array_key_exists($key, $defaults)) {
                                 if ($key === 'email' && ! filter_var($value, FILTER_VALIDATE_EMAIL)) {
                                     continue;

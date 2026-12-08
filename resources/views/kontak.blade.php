@@ -57,7 +57,7 @@
                                         <div>
                                             <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #8B6B4A; letter-spacing: 0.5px;">Alamat Kantor</div>
                                             <div style="font-size: 16px; font-weight: 600; color: #1D1D1D; margin-top: 4px; line-height: 1.5;">
-                                                Jl. Simponi No. 29, Kel. Turangga, Kec. Lengkong, Kota Bandung, Jawa Barat 40264, Indonesia
+                                                {{ $globalContact->address ?? 'Jl. Simponi No. 29, Kel. Turangga, Kec. Lengkong, Kota Bandung, Jawa Barat 40264, Indonesia' }}
                                             </div>
                                         </div>
                                     </div>
@@ -84,8 +84,8 @@
                                         <div>
                                             <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #8B6B4A; letter-spacing: 0.5px;">Telepon &amp; WhatsApp Resmi</div>
                                             <div style="font-size: 16px; font-weight: 600; color: #1D1D1D; margin-top: 4px; line-height: 1.5;">
-                                                WhatsApp: <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $globalContact->whatsapp ?? '6282119821159') }}" target="_blank" style="color: #256D4A; text-decoration: underline; font-weight: 700;">+62 821-1982-1159</a><br>
-                                                Telp Kantor: (022) 63175011
+                                                WhatsApp: <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $globalContact->whatsapp ?? '6282119821159') }}" target="_blank" style="color: #256D4A; text-decoration: underline; font-weight: 700;">{{ $globalContact->whatsapp ?? '+62 821-1982-1159' }}</a><br>
+                                                Telp Kantor: {{ $globalContact->phone ?? '(022) 63175011' }}
                                             </div>
                                         </div>
                                     </div>
@@ -98,7 +98,7 @@
                                         <div>
                                             <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #8B6B4A; letter-spacing: 0.5px;">Surat Elektronik (Email)</div>
                                             <div style="font-size: 16px; font-weight: 600; color: #1D1D1D; margin-top: 4px; line-height: 1.5;">
-                                                <a href="mailto:walhijabar@gmail.com" style="color: #D95C3F; text-decoration: underline; font-weight: 700;">walhijabar@gmail.com</a>
+                                                <a href="mailto:{{ $globalContact->email ?? 'walhijabar@gmail.com' }}" style="color: #D95C3F; text-decoration: underline; font-weight: 700;">{{ $globalContact->email ?? 'walhijabar@gmail.com' }}</a>
                                             </div>
                                         </div>
                                     </div>

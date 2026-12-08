@@ -2,6 +2,17 @@
 
 @section('content')
 <div class="space-y-5">
+    @if(session('success'))
+        <div class="bg-[#256D4A]/10 border border-[#256D4A] text-[#256D4A] text-sm font-medium px-4 py-3 rounded">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="bg-[#D95C3F]/10 border border-[#D95C3F] text-[#D95C3F] text-sm font-medium px-4 py-3 rounded">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -55,6 +66,8 @@
                                     Badge/Ikon
                                 @elseif($category === 'regulasi')
                                     Detail Regulasi
+                                @elseif($category === 'lembaga-anggota')
+                                    Lokasi & Kontak
                                 @else
                                     Tag
                                 @endif
@@ -145,6 +158,20 @@
                                                         {{ trim($tag) }}
                                                     </span>
                                                 @endforeach
+                                            </div>
+                                        @elseif($category === 'lembaga-anggota')
+                                            @php
+                                                $mParts = explode('|', $item->tags ?? '');
+                                                $mKota = trim($mParts[0] ?? '');
+                                                $mKontak = trim($mParts[2] ?? '');
+                                            @endphp
+                                            <div class="text-xs text-[#666]">
+                                                @if($mKota)
+                                                    <span class="px-1.5 py-0.5 bg-[#256D4A]/10 text-[#256D4A] font-medium rounded">{{ $mKota }}</span>
+                                                @endif
+                                                @if($mKontak)
+                                                    <span class="block mt-1 text-[#888]">{{ $mKontak }}</span>
+                                                @endif
                                             </div>
                                         @else
                                             <div class="flex flex-wrap gap-1">
@@ -258,8 +285,8 @@
             <div id="method-field"></div>
 
             <div>
-                <label class="block text-xs font-semibold text-[#555] mb-1.5 uppercase tracking-wide">Judul *</label>
-                <input type="text" id="form-title" name="title" required class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A]" placeholder="Masukkan judul..." />
+                <label class="block text-xs font-semibold text-[#555] mb-1.5 uppercase tracking-wide">{{ $category === 'lembaga-anggota' ? 'Nama Lembaga *' : 'Judul *' }}</label>
+                <input type="text" id="form-title" name="title" required class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A]" placeholder="{{ $category === 'lembaga-anggota' ? 'Contoh: Pesantren At-Thariq' : 'Masukkan judul...' }}" />
             </div>
 
             <div>
@@ -412,6 +439,29 @@
                     </select>
                 </div>
             </div>
+            @elseif($category === 'lembaga-anggota')
+            <div class="space-y-3 p-3.5 bg-[#fbfaf8] border border-[#eee] rounded-lg">
+                <span class="text-xs font-bold text-[#1D1D1D] uppercase tracking-wide block">Keterangan Lembaga Anggota</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#666] mb-1 uppercase tracking-wide">Kota / Kabupaten *</label>
+                        <input type="text" id="form-member-kota" name="member_kota" maxlength="60" class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A] bg-white" placeholder="Contoh: Kab. Garut" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#666] mb-1 uppercase tracking-wide">Kontak Ketua</label>
+                        <input type="text" id="form-member-kontak" name="member_kontak" maxlength="100" class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A] bg-white" placeholder="Contoh: Ahmad (0812-xxxx)" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#666] mb-1 uppercase tracking-wide">Alamat / Lokasi Kantor</label>
+                    <input type="text" id="form-member-alamat" name="member_alamat" maxlength="200" class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A] bg-white" placeholder="Contoh: Jl. Pesantren No. 1, Garut" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#666] mb-1 uppercase tracking-wide">Website / Media Sosial</label>
+                    <input type="text" id="form-member-website" name="member_website" maxlength="200" class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A] bg-white" placeholder="Contoh: https://instagram.com/lembaga" />
+                </div>
+                <input type="hidden" id="form-tags" name="tags" />
+            </div>
             @else
             <div>
                 <label class="block text-xs font-semibold text-[#555] mb-1.5 uppercase tracking-wide">Tag Konten</label>
@@ -427,6 +477,10 @@
                         Subjudul / Tagline Banner (Heading 2)
                     @elseif($category === 'regulasi')
                         Ringkasan / Abstrak Regulasi
+                    @elseif($category === 'lembaga-anggota')
+                        Catatan Tambahan (opsional)
+                    @elseif($category === 'jaringan-organisasi')
+                        Narasi Jaringan (format: kabupaten: 13 lalu baris baru intro: teks pengantar)
                     @else
                         Isi Konten / Deskripsi Artikel
                     @endif
@@ -697,6 +751,10 @@
         if(document.getElementById('form-banner-btn1-url')) document.getElementById('form-banner-btn1-url').value = '';
         if(document.getElementById('form-banner-btn2-text')) document.getElementById('form-banner-btn2-text').value = '';
         if(document.getElementById('form-banner-btn2-url')) document.getElementById('form-banner-btn2-url').value = '';
+        if(document.getElementById('form-member-kota')) document.getElementById('form-member-kota').value = '';
+        if(document.getElementById('form-member-alamat')) document.getElementById('form-member-alamat').value = '';
+        if(document.getElementById('form-member-kontak')) document.getElementById('form-member-kontak').value = '';
+        if(document.getElementById('form-member-website')) document.getElementById('form-member-website').value = '';
 
         hidePreview();
         setImageInputMode('upload');
@@ -740,6 +798,10 @@
         if(document.getElementById('form-banner-btn1-url')) document.getElementById('form-banner-btn1-url').value = '';
         if(document.getElementById('form-banner-btn2-text')) document.getElementById('form-banner-btn2-text').value = '';
         if(document.getElementById('form-banner-btn2-url')) document.getElementById('form-banner-btn2-url').value = '';
+        if(document.getElementById('form-member-kota')) document.getElementById('form-member-kota').value = '';
+        if(document.getElementById('form-member-alamat')) document.getElementById('form-member-alamat').value = '';
+        if(document.getElementById('form-member-kontak')) document.getElementById('form-member-kontak').value = '';
+        if(document.getElementById('form-member-website')) document.getElementById('form-member-website').value = '';
 
         // Handle tags parsing for specific categories
         if (item.tags) {
@@ -760,6 +822,12 @@
                 }
             } else if ('{{ $category }}' === 'statistik') {
                 if (document.getElementById('form-isu-icon')) document.getElementById('form-isu-icon').value = item.tags;
+            } else if ('{{ $category }}' === 'lembaga-anggota') {
+                const parts = item.tags.split('|');
+                if (document.getElementById('form-member-kota')) document.getElementById('form-member-kota').value = parts[0] || '';
+                if (document.getElementById('form-member-alamat')) document.getElementById('form-member-alamat').value = parts[1] || '';
+                if (document.getElementById('form-member-kontak')) document.getElementById('form-member-kontak').value = parts[2] || '';
+                if (document.getElementById('form-member-website')) document.getElementById('form-member-website').value = parts[3] || '';
             } else if ('{{ $category }}' === 'regulasi') {
                 const parts = item.tags.split(',').map(s => s.trim());
                 if (parts.length >= 3) {

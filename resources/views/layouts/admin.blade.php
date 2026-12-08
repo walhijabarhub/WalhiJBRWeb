@@ -21,6 +21,8 @@ $breadcrumbMap = [
     'admin/tentang/eksekutif-nasional' => 'Tentang Kami › Eksekutif Nasional',
     'admin/tentang/eksekutif-daerah' => 'Tentang Kami › Eksekutif Daerah',
     'admin/tentang/kontak' => 'Tentang Kami › Kontak',
+    'admin/tentang/lembaga-anggota' => 'Tentang Kami › Lembaga Anggota',
+    'admin/tentang/jaringan-organisasi' => 'Tentang Kami › Narasi Jaringan',
     'admin/banner' => 'Beranda › Banner Beranda',
     'admin/statistik' => 'Beranda › Statistik Utama',
     'admin/isu-kritis' => 'Beranda › Isu Kritis',
@@ -192,6 +194,8 @@ $dateStr = now()->locale('id')->isoFormat('dddd, D MMMM YYYY');
                         @if(auth()->user()?->isAdmin())
                         <a href="{{ route('admin.content.tentang.index', 'kontak') }}" class="block px-2 py-1.5 rounded text-xs transition-colors {{ request()->is('admin/tentang/kontak*') ? 'text-[#5C8D59] font-semibold' : 'text-[#888] hover:text-[#F4F1EA]' }}">Kontak</a>
                         @endif
+                        <a href="{{ route('admin.content.tentang.index', 'lembaga-anggota') }}" class="block px-2 py-1.5 rounded text-xs transition-colors {{ request()->is('admin/tentang/lembaga-anggota*') ? 'text-[#5C8D59] font-semibold' : 'text-[#888] hover:text-[#F4F1EA]' }}">Lembaga Anggota</a>
+                        <a href="{{ route('admin.content.tentang.index', 'jaringan-organisasi') }}" class="block px-2 py-1.5 rounded text-xs transition-colors {{ request()->is('admin/tentang/jaringan-organisasi*') ? 'text-[#5C8D59] font-semibold' : 'text-[#888] hover:text-[#F4F1EA]' }}">Narasi Jaringan</a>
                     </div>
                 </div>
             </nav>
