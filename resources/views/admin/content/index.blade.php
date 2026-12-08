@@ -445,7 +445,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-[#666] mb-1 uppercase tracking-wide">Kota / Kabupaten *</label>
-                        <input type="text" id="form-member-kota" name="member_kota" maxlength="60" class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A] bg-white" placeholder="Contoh: Kab. Garut" />
+                        <input type="text" id="form-member-kota" name="member_kota" maxlength="60" @if($category === 'lembaga-anggota') required @endif class="w-full px-3 py-2 border border-[#ddd] rounded text-sm focus:outline-none focus:border-[#256D4A] bg-white" placeholder="Contoh: Kab. Garut" />
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-[#666] mb-1 uppercase tracking-wide">Kontak Ketua</label>

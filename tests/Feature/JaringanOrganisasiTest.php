@@ -114,6 +114,41 @@ class JaringanOrganisasiTest extends TestCase
         $response->assertSee('Teks pengantar dari editor.');
     }
 
+    public function test_member_and_narrative_rows_are_excluded_from_sitemap(): void
+    {
+        $this->clearJaringan();
+
+        Content::create([
+            'title' => 'Lembaga Sitemap',
+            'slug' => 'lembaga-sitemap-xyz',
+            'category' => ContentCategory::LembagaAnggota->value,
+            'status' => 'published',
+            'tags' => 'Kota Bandung|||',
+        ]);
+        Content::create([
+            'title' => 'Narasi Jaringan Organisasi',
+            'slug' => 'narasi-jaringan-organisasi',
+            'category' => ContentCategory::JaringanOrganisasi->value,
+            'status' => 'published',
+            'body' => 'kabupaten: 5',
+        ]);
+        // A genuine article must still be listed.
+        Content::create([
+            'title' => 'Artikel Sitemap',
+            'slug' => 'artikel-sitemap-xyz',
+            'category' => ContentCategory::Blog->value,
+            'status' => 'published',
+            'body' => 'Isi artikel.',
+        ]);
+
+        $response = $this->get(route('sitemap'));
+
+        $response->assertStatus(200);
+        $response->assertSee('artikel-sitemap-xyz');
+        $response->assertDontSee('lembaga-sitemap-xyz');
+        $response->assertDontSee('narasi-jaringan-organisasi');
+    }
+
     public function test_admin_can_create_member_with_structured_fields(): void
     {
         $admin = User::factory()->admin()->create();

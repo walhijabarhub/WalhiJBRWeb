@@ -62,7 +62,7 @@ class PageController extends Controller
                 [$key, $value] = explode(':', $line, 2);
                 $key = strtolower(trim($key));
                 $value = trim(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-                if ($key === 'kabupaten' && ctype_digit($value)) {
+                if ($key === 'kabupaten' && ctype_digit($value) && (int) $value > 0) {
                     $jaringanKabupaten = (int) $value;
                 } elseif ($key === 'intro' && $value !== '') {
                     $jaringanIntro = $value;
@@ -221,7 +221,11 @@ class PageController extends Controller
 
     public function sitemap()
     {
+        // Only editorial content gets a public detail page; profile/config/beranda
+        // categories (kontak, banner, lembaga-anggota, jaringan-organisasi, …) are
+        // rendered inline on other pages and must not appear in the sitemap.
         $contents = ContentCache::remember(ContentCache::SITEMAP, now()->addHour(), fn () => Content::select('slug', 'updated_at')
+            ->publishable()
             ->published()
             ->orderBy('updated_at', 'desc')
             ->get());
