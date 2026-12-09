@@ -430,7 +430,7 @@
                                 <div class="flex h-14 w-14 items-center justify-center bg-brand-dark p-3">
                                     <img src="{{ $iqon($statIcon) }}" loading="lazy" decoding="async" alt="{{ $statLabel }}" class="h-8 w-8 object-contain">
                                 </div>
-                                <div class="text-4xl sm:text-5xl font-heading font-extrabold leading-none" style="color: {{ $statColor }};">{{ $statValue }}</div>
+                                <div class="text-4xl sm:text-5xl font-heading font-extrabold leading-none" style="color: {{ $statColor }};">{{ trim(strip_tags($statValue)) }}</div>
                                 <div class="text-sm font-semibold uppercase tracking-wider text-brand-dark font-sans">{{ $statLabel }}</div>
                             </div>
                         @endforeach
