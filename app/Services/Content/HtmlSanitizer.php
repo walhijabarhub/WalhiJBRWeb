@@ -45,7 +45,7 @@ class HtmlSanitizer
 
         $config = HTMLPurifier_Config::createDefault();
         $config->set('HTML.DefinitionID', 'walhi-html5-content');
-        $config->set('HTML.DefinitionRev', 3);
+        $config->set('HTML.DefinitionRev', 4);
         $config->set('Cache.DefinitionImpl', null);
         $config->set('HTML.TargetBlank', true);
         $config->set('URI.AllowedSchemes', [
@@ -54,7 +54,11 @@ class HtmlSanitizer
             'mailto' => true,
             'tel' => true,
         ]);
-        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,ul,ol,li,h2,h3,h4,h5,blockquote,a[href|title|target],img[src|alt|width|height|style|class],table,thead,tbody,tr,th,td,figure,figcaption,hr,span,div');
+        // Allow `style`/`class` on text-level block elements so Quill's alignment
+        // (text-align: justify/center/right) survives purification. Inline CSS values
+        // are still validated by HTMLPurifier's default (safe) CSS policy, which also
+        // preserves existing image sizing/float styles — so this change is non-breaking.
+        $config->set('HTML.Allowed', 'p[style|class],br,strong,b,em,i,u,ul,ol,li[style|class],h2[style|class],h3[style|class],h4[style|class],h5[style|class],blockquote[style|class],a[href|title|target],img[src|alt|width|height|style|class],table,thead,tbody,tr,th,td,figure,figcaption,hr,span[style|class],div[style|class]');
 
         if ($def = $config->maybeGetRawHTMLDefinition()) {
             $def->addElement('figure', 'Block', 'Flow', 'Common');
