@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ContentCategory;
 use App\Models\Content;
 use App\Services\Content\ContentCache;
+use App\Services\Content\ShareImage;
 use App\Services\Content\ViewCounter;
 use Artesaos\SEOTools\Facades\JsonLdMulti;
 use Artesaos\SEOTools\Facades\OpenGraph;
@@ -13,7 +14,6 @@ use Artesaos\SEOTools\Facades\TwitterCard;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 class PublicContentController extends Controller
 {
@@ -99,12 +99,10 @@ class PublicContentController extends Controller
 
         // Dynamic SEO Metadata Injection
         $title = $item->title.' - WALHI Jawa Barat';
-        $description = $item->excerpt ?: Str::limit(strip_tags($item->body ?? ''), 155);
+        $description = $item->excerpt ?: config('seotools.meta.defaults.description');
         $canonicalUrl = route('content.show', $item->slug);
         // A document (PDF, Office file) is never used as the share image.
-        $imageUrl = $item->image_url && ! $item->isDocument()
-            ? (str_starts_with($item->image_url, 'http') ? $item->image_url : asset($item->image_url))
-            : asset('assets/images/resources/logo-2-walhi.png');
+        $shareImage = ShareImage::for($item->isDocument() ? null : $item->image_url);
         $keywords = ! empty($item->tags) ? array_map('trim', explode(',', $item->tags)) : ['WALHI', 'Jawa Barat', 'Keadilan Ekologis', 'Lingkungan Hidup'];
 
         SEOMeta::setTitle($title, false);
@@ -116,7 +114,6 @@ class PublicContentController extends Controller
         OpenGraph::setDescription($description);
         OpenGraph::setUrl($canonicalUrl);
         OpenGraph::addProperty('type', 'article');
-        OpenGraph::addImage($imageUrl, ['height' => 630, 'width' => 1200]);
         OpenGraph::setArticle([
             'published_time' => $item->publish_date ? $item->publish_date->toIso8601String() : $item->created_at->toIso8601String(),
             'modified_time' => $item->updated_at->toIso8601String(),
@@ -127,24 +124,25 @@ class PublicContentController extends Controller
 
         TwitterCard::setTitle($title);
         TwitterCard::setDescription($description);
-        TwitterCard::setImage($imageUrl);
         TwitterCard::setType('summary_large_image');
         TwitterCard::setSite('@walhijabar');
 
-        JsonLdMulti::setTitle($title);
-        JsonLdMulti::setDescription($description);
+        // The JSON-LD generator writes into a <script> tag without escaping "<" and ">".
+        $jsonText = fn (string $text): string => str_replace(['<', '>'], ['&lt;', '&gt;'], $text);
+
+        JsonLdMulti::setTitle($jsonText($title));
+        JsonLdMulti::setDescription($jsonText($description));
         JsonLdMulti::setType('NewsArticle');
-        JsonLdMulti::addImage($imageUrl);
         JsonLdMulti::addValue('datePublished', $item->publish_date ? $item->publish_date->toIso8601String() : $item->created_at->toIso8601String());
         JsonLdMulti::addValue('dateModified', $item->updated_at->toIso8601String());
-        JsonLdMulti::addValue('headline', $item->title);
+        JsonLdMulti::addValue('headline', $jsonText($item->title));
         JsonLdMulti::addValue('mainEntityOfPage', [
             '@type' => 'WebPage',
             '@id' => $canonicalUrl,
         ]);
         JsonLdMulti::addValue('author', [
             '@type' => 'Organization',
-            'name' => $item->author ?? 'WALHI Jawa Barat',
+            'name' => $jsonText($item->author ?? 'WALHI Jawa Barat'),
         ]);
         JsonLdMulti::addValue('publisher', [
             '@type' => 'Organization',
@@ -180,7 +178,7 @@ class PublicContentController extends Controller
             ->take(5)
             ->values();
 
-        return view('content-detail', compact('item', 'readTime', 'relatedNews', 'sidebarNews', 'approvedComments'));
+        return view('content-detail', compact('item', 'description', 'shareImage', 'readTime', 'relatedNews', 'sidebarNews', 'approvedComments'));
     }
 
     /**

@@ -7,7 +7,7 @@ Dokumen ini memandu pengembang dan AI coding agents dalam menjalankan, memelihar
 ## 1. Ikhtisar Test Suite
 
 - **Framework:** PHPUnit 12 (`php artisan test`)
-- **Total:** **349 test, 1666 assertion**, lulus pada SQLite / PHP 8.5.5 (17 November 2026). Validasi PHP 8.4 dan MySQL tetap dilakukan melalui CI.
+- **Total:** **376 test, 1783 assertion**, lulus pada SQLite / PHP 8.5.5 (29 Desember 2026). Validasi PHP 8.4 dan MySQL tetap dilakukan melalui CI.
 - **Cakupan:** autentikasi & 2FA, RBAC, manajemen konten, keamanan konten & CSP, dokumen privat, donasi & Midtrans, audit log, cache & pencarian, newsletter, retensi data, CAPTCHA, proxy tepercaya, SEO.
 
 Perbarui angka di atas (dan di `AGENTS.md`) bila jumlah test berubah signifikan.
@@ -75,6 +75,7 @@ docker rm -f walhi-test-mysql
 | `tests/Feature/ImageOptimizerTest.php` | Gambar unggahan diperkecil ke maks. 1920 px (JPEG/PNG, sampul & editor); GIF, berkas rusak, dan gambar di atas batas piksel tidak diubah. | 7 |
 | `tests/Feature/DonationStatsTest.php` | Statistik donasi admin (total, donatur unik, rata-rata, grafik 12 bulan) hanya dari donasi berhasil; label status; sumbu grafik mulai dari nol. | 5 |
 | `tests/Feature/ContentDetailCacheTest.php` | Sidebar & rekomendasi halaman detail: tanpa artikel itu sendiri/draf, top-up berita, tanpa `ORDER BY RAND()`, cache diperbarui saat konten terbit. | 4 |
+| `tests/Feature/SocialSharePreviewTest.php` | Pratinjau tautan: gambar share absolut dengan ukuran asli, kartu bawaan 1200×630, deskripsi bersih (bukan JSON mentah), JSON-LD aman, nilai statistik beranda dengan `<`. | 18 |
 | `tests/Feature/ScheduledPruningTest.php` | Jadwal `model:prune`, `queue:prune-*`, `auth:clear-resets`; audit log kedaluwarsa dihapus dan dicatat sebagai `AUDIT_LOGS_PRUNED`. | 3 |
 | `tests/Feature/RegulasiCountsTest.php` | Jumlah regulasi per jenis dari satu query agregat ber-cache, hanya konten terbit, diperbarui saat konten disimpan. | 3 |
 | `tests/Feature/LazyImagesTest.php` | Background di bawah layar pertama memakai `data-lazy-bg`, hero tetap langsung; baris pertama daftar `eager`, sisanya `lazy`. | 3 |

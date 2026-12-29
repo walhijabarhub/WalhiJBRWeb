@@ -4,6 +4,7 @@ namespace App\Services\Content;
 
 use HTMLPurifier;
 use HTMLPurifier_Config;
+use Illuminate\Support\Str;
 
 /**
  * Single source of truth for the HTMLPurifier policy applied to rich-text content.
@@ -35,6 +36,19 @@ class HtmlSanitizer
         $purified = self::purify($body);
 
         return html_entity_decode($purified, ENT_QUOTES | ENT_HTML5, 'UTF-8') === $body ? $body : $purified;
+    }
+
+    /**
+     * Single-line plain text of a body. A "<" that does not start a tag ("target <50%")
+     * is kept, whereas strip_tags() alone would drop everything after it. The result is
+     * decoded text, not HTML: always escape it on output.
+     */
+    public static function plainText(?string $body): string
+    {
+        $html = preg_replace('#<(?![a-z/!?])#i', '&lt;', $body ?? '');
+        $html = preg_replace('#<(?:br|/p|/li|/h[1-6]|/div|/blockquote|/figcaption|/td|/th)\b#i', ' $0', $html);
+
+        return Str::squish(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     private static function purifier(): HTMLPurifier

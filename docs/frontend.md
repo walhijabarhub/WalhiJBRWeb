@@ -74,6 +74,7 @@ resources/views/
 
 ### Layout Conventions
 - **Public Views**: Public pages include [partials/head-assets.blade.php](../resources/views/partials/head-assets.blade.php) (fonts, Vite bundle, optional Lucide) in `<head>`, plus [partials/seo-meta.blade.php](../resources/views/partials/seo-meta.blade.php), [partials/site-header.blade.php](../resources/views/partials/site-header.blade.php), and [partials/site-footer.blade.php](../resources/views/partials/site-footer.blade.php).
+- **Link Previews**: `partials/seo-meta` always outputs one absolute `og:image` / `twitter:image`, chosen by `App\Services\Content\ShareImage`: the content's own image, or the branded card `public/assets/images/social/share-default.jpg` (1200×630, keep it under 300 KB) when there is none, the file is missing, or it is a document.
 - **Admin Layout**: All views in `admin/` extend `layouts.admin` (`@extends('layouts.admin')`).
   - Includes robots meta tags: `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">` to shield admin routes from web scrapers and crawlers.
   - Generates dynamic breadcrumbs from route names via `$breadcrumbMap`.

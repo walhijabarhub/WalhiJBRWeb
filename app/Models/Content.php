@@ -327,11 +327,19 @@ class Content extends Model
     }
 
     /**
-     * Return a plain-text excerpt (max 155 chars) stripped of HTML.
+     * Return a plain-text excerpt (max 155 chars) stripped of HTML. Annual reports store
+     * JSON in the body; their description or subtitle is used instead of the raw JSON.
      */
     public function getExcerptAttribute($value = null, int $length = 155): string
     {
-        return Str::limit(strip_tags($this->body ?? ''), $length);
+        $body = $this->body ?? '';
+
+        if (str_starts_with(ltrim($body), '{') && is_array($data = json_decode($body, true))) {
+            $text = ($data['description'] ?? '') ?: ($data['subtitle'] ?? '');
+            $body = is_string($text) ? $text : '';
+        }
+
+        return Str::limit(HtmlSanitizer::plainText($body), $length);
     }
 
     /**
