@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         @include('partials.seo-meta', [
             'title' => $item->title . ' - WALHI Jawa Barat',
-            'description' => Str::limit(strip_tags($item->body), 155),
-            'image' => $item->isDocument() ? null : $item->image_url,
+            'description' => $description,
+            'shareImage' => $shareImage,
             'type' => 'article'
         ])
  

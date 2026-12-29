@@ -16,7 +16,7 @@ This document is the **primary entrypoint and operating manual** for modern AI c
 | :--- | :--- | :--- | :--- |
 | **Runtime** | PHP | `^8.3` (Production image: `php:8.4.27-fpm-alpine3.24`, digest-pinned; CI enforces `MIN_PHP_VERSION`) | Typed parameters, return types, enums. |
 | **Framework** | Laravel | `^13.8` (Locked: `13.38.0`) | Modern callable `bootstrap/app.php`. `composer.json` pins `config.platform.php` to the production PHP (8.4.27); change it together with the Dockerfile `FROM php:`. |
-| **Testing** | PHPUnit | `^12.5.12` | 349 automated tests (1666 assertions). |
+| **Testing** | PHPUnit | `^12.5.12` | 376 automated tests (1783 assertions). |
 | **Frontend Build** | Vite | `^8.0.0` (Installed: `8.1.3`) | `laravel-vite-plugin ^3.1`. |
 | **Styling** | Tailwind CSS | `3.4.19` | PostCSS pipeline, Neo-Brutalist design tokens. |
 | **Reactivity** | Alpine.js **CSP build** | `@alpinejs/csp ^3.17.5` | No `eval`; inline handlers replaced by `resources/js/csp-actions.js`. |
@@ -72,7 +72,7 @@ WalhiJBRWeb/
 │   └── console.php                # Schedule (reconcile 15 min, flush-views 5 min, prune monthly)
 ├── storage/app/private/documents/ # SEC-008 private documents
 ├── storage/app/public/uploads/    # Public media
-├── tests/Feature/                 # 349 tests; tests/TestCase.php disables Vite
+├── tests/Feature/                 # 376 tests; tests/TestCase.php disables Vite
 ├── deploy.sh                      # Production deploy with migrate-before-swap, health check, rollback
 ├── docker-backup.sh / docker-restore.sh
 └── docker-compose.prod.yml        # app, worker, scheduler, db, redis, web
@@ -215,7 +215,7 @@ Whenever making changes, an AI agent MUST uphold:
 
 ## 6. Testing Guide & Verification Protocol
 
-The application contains **349 automated tests (1666 assertions)**, verified passing locally on SQLite / PHP 8.5.5 on 17 November 2026. CI also runs them on MySQL 8.0 and the production PHP version.
+The application contains **376 automated tests (1783 assertions)**, verified passing locally on SQLite / PHP 8.5.5 on 29 December 2026. CI also runs them on MySQL 8.0 and the production PHP version.
 
 ### Running Tests:
 ```bash
@@ -252,6 +252,7 @@ php artisan test --filter=TurnstileCaptchaTest
 - `tests/Feature/LoggingPerformanceDataTest.php`: audit_logs, FULLTEXT search, caching, view buffer, double opt-in, data retention.
 - `tests/Feature/TurnstileCaptchaTest.php`, `tests/Feature/TrustedProxyTest.php`, `tests/Feature/QaAuditRegressionTest.php`.
 - `tests/Feature/StorageIntegrityAuditTest.php`: shared-file deletion guard, private document references, nginx `/storage/documents/` block, safe legacy migration, sensitive draft preview.
+- `tests/Feature/SocialSharePreviewTest.php`: link previews (absolute share image with its real size, default card, clean description, JSON-LD escaping).
 - `tests/Feature/MissingDocumentDisplayTest.php`: a document whose file is missing shows a disabled "Dokumen belum tersedia" button, never a link that ends in 404.
 
 Full catalogue and conventions (fakes for Midtrans/Turnstile, `withoutVite()`): [docs/testing.md](docs/testing.md).
